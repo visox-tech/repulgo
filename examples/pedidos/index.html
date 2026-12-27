@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedido de empanadas</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.5 system-ui, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+  form { display: grid; gap: 12px; }
+  label { display: grid; gap: 4px; }
+  input, button { font: inherit; padding: 10px 12px; min-height: 44px; box-sizing: border-box; width: 100%; }
+  #error { color: light-dark(#a3201a, #ff9d94); min-height: 1.5em; margin: 0; }
+  .aviso { position: fixed; inset: auto 0 0; top: 0; background: #0009; color: #fff; padding: 24px; }
+</style>
+</head>
+<body>
+<h1>Pedido de empanadas</h1>
+<form novalidate>
+  <label>Sabor <input id="sabor" autocomplete="off"></label>
+  <label>Cantidad <input id="cantidad" inputmode="numeric" autocomplete="off"></label>
+  <p id="error" role="alert"></p>
+  <button id="agregar">Agregar</button>
+</form>
+<h2>Tu pedido</h2>
+<p id="vacio">Todavía no hay empanadas.</p>
+<ul id="lista"></ul>
+<script>
+  const $ = (s) => document.querySelector(s);
+  const pedido = JSON.parse(localStorage.getItem('pedido') ?? '[]');
+  const pintar = () => {
+    $('#lista').replaceChildren(...pedido.map(({ sabor, cantidad }) => Object.assign(document.createElement('li'), { textContent: `${cantidad} de ${sabor}` })));
+    $('#vacio').hidden = pedido.length > 0;
+  };
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const sabor = $('#sabor').value.trim(), cantidad = Number($('#cantidad').value);
+    if (!sabor || !Number.isInteger(cantidad) || cantidad < 1) { $('#error').textContent = 'Escribe un sabor y una cantidad mayor que cero.'; return; }
+    $('#error').textContent = '';
+    pedido.push({ sabor, cantidad });
+    localStorage.setItem('pedido', JSON.stringify(pedido));
+    e.target.reset();
+    pintar();
+  });
+  // ?roto deja un aviso encima del formulario: la página «funciona», pero nadie puede usarla.
+  if (new URLSearchParams(location.search).has('roto')) document.body.append(Object.assign(document.createElement('div'), { className: 'aviso', textContent: 'Aceptar cookies' }));
+  pintar();
+</script>
+</body>
+</html>
